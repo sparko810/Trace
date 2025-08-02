@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Learning Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f0f0f0; }
+    header { background: #0077cc; padding: 20px; color: white; text-align: center; }
+    main { padding: 20px; }
+    input, button, select { padding: 10px; margin: 5px 0; width: 100%; }
+    .course { background: white; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
+    .saved { background-color: #e0ffe0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-Learning Management System</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Search Courses</h2>
+      <input type="text" id="searchInput" placeholder="Search for courses..." oninput="searchCourses()" />
+      <div id="searchResults"></div>
+    </section>
+
+    <section>
+      <h2>Saved Courses</h2>
+      <div id="savedCourses"></div>
+    </section>
+
+    <section>
+      <h2>Tutor Upload Course</h2>
+      <input type="text" id="courseTitle" placeholder="Course title" />
+      <textarea id="courseDesc" placeholder="Course description" rows="4" style="width: 100%;"></textarea>
+      <button onclick="uploadCourse()">Upload</button>
+    </section>
+  </main>
+
+  <script>
+    let allCourses = [
+      { title: "JavaScript Basics", description: "Learn JavaScript from scratch." },
+      { title: "HTML & CSS", description: "Web design with HTML and CSS." },
+      { title: "React for Beginners", description: "Frontend framework essentials." }
+    ];
+
+    let savedCourses = [];
+
+    function renderCourses(courses, containerId, isSavedList = false) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      courses.forEach((course, index) => {
+        const div = document.createElement("div");
+        div.className = `course ${isSavedList ? 'saved' : ''}`;
+        div.innerHTML = `
+          <h3>${course.title}</h3>
+          <p>${course.description}</p>
+          ${!isSavedList ? `<button onclick="saveCourse(${index})">Save Course</button>` : ""}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function searchCourses() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase();
+      const results = allCourses.filter(course => course.title.toLowerCase().includes(keyword));
+      renderCourses(results, "searchResults");
+    }
+
+    function saveCourse(index) {
+      const course = allCourses[index];
+      if (!savedCourses.find(c => c.title === course.title)) {
+        savedCourses.push(course);
+        renderCourses(savedCourses, "savedCourses", true);
+      }
+    }
+
+    function uploadCourse() {
+      const title = document.getElementById("courseTitle").value.trim();
+      const description = document.getElementById("courseDesc").value.trim();
+      if (title && description) {
+        allCourses.push({ title, description });
+        alert("Course uploaded successfully!");
+        document.getElementById("courseTitle").value = "";
+        document.getElementById("courseDesc").value = "";
+        searchCourses();
+      } else {
+        alert("Please fill in both title and description.");
+      }
+    }
+
+    window.onload = () => {
+      renderCourses(allCourses, "searchResults");
+    };
+  </script>
+</body>
+</html>
